@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E to the M — Where in America?</title>
+<style>
+:root{--green:#173f2e;--teal:#2b7770;--cream:#f4e8c1;--ink:#263746;--line:#d5ddd8;--bg:#f6f8f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+.wrap{max-width:900px;margin:0 auto;padding:18px}.top{background:var(--green);color:white;border-radius:15px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.kicker{font-size:11px;letter-spacing:2px;font-weight:800;color:var(--cream)}h1{margin:2px 0;font-size:26px}.sub{color:#dce9df;font-size:13px}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:8px;padding:9px 13px;font-weight:700}.primary{background:var(--teal);color:white}.light{background:white;color:var(--green);border:1px solid var(--line)}button:disabled{opacity:.4;cursor:not-allowed}
+.stats{display:flex;justify-content:space-between;gap:10px;margin:14px 0}.stat{background:white;border:1px solid var(--line);border-radius:10px;padding:10px 13px;flex:1}.stat small{display:block;color:#66756e;font-size:11px;font-weight:700;letter-spacing:1px}.stat strong{font-size:23px}
+.progress{height:7px;background:#dce4df;border-radius:9px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:var(--teal);width:0}
+.card{background:white;border:1px solid var(--line);border-radius:13px;padding:16px;margin:12px 0}.label{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#68776e}.question{font-size:19px;font-weight:750;margin:8px 0}.muted{color:#68776e;font-size:13px}
+.mapgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:12px}.state{padding:0;aspect-ratio:1.12;background:#dce9e5;color:#17473f;border:1px solid #a6b9b1;border-radius:5px;font-size:clamp(9px,1.8vw,13px)}.state:hover:not(:disabled){outline:2px solid #d59b38}.state.guessed{background:#e8bd68;color:#35260d}.state.correct{background:#2f805b;color:white}.state.missed{background:#c9d1ce;color:#52615a}
+.feedback{min-height:55px}.answer{border-left:4px solid var(--teal);background:#f0f6f2;padding:12px;border-radius:7px;margin-top:10px}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1}
+.teacher{display:none}.teacher.show{display:block}.field{margin:10px 0}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:4px}.field input,.field select,.field textarea{width:100%;padding:9px;border:1px solid #cbd6d0;border-radius:7px;background:white;color:var(--ink)}.event{padding:10px 0;border-bottom:1px solid var(--line)}.event:last-child{border:0}.event p{margin:3px 0;font-size:13px}.tiny{font-size:12px;color:#68776e}
+@media(max-width:520px){.wrap{padding:10px}.question{font-size:17px}.card{padding:12px}.stats{gap:6px}.stat{padding:8px}.stat strong{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div><div class="kicker">HISTORICAL GEOGRAPHY CHALLENGE</div><h1>E to the M</h1><div class="sub">Where in America?</div></div><button class="light" id="teacherToggle">⚙ Teacher Mode</button></header>
+<section id="student">
+ <div class="stats"><div class="stat"><small>ROUND</small><strong id="round">1 / 5</strong></div><div class="stat"><small>TOTAL SCORE</small><strong id="total">0 / 500</strong></div></div>
+ <div class="progress"><span id="progress"></span></div>
+ <div class="card"><div class="label" id="eventDate">THE EVENT</div><div class="question" id="question"></div><div class="muted" id="prompt">Select the state where this event occurred.</div></div>
+ <div class="card"><strong>Choose a state</strong><div class="mapgrid" id="map" aria-label="Clickable state map"></div><p class="tiny">Stylized state layout for this Canvas preview. State abbreviations are clickable.</p></div>
+ <div class="stats"><div class="stat"><small>BEST GUESS SCORE</small><strong id="best">—</strong></div><div class="stat"><small>GUESSES USED</small><strong id="used">0 / 3</strong></div></div>
+ <div class="card feedback" id="feedback" aria-live="polite">Your first guess is waiting. Choose a state!</div>
+ <div class="card" id="answer" hidden></div>
+ <div class="row"><button class="primary" id="next" disabled>Next event →</button><button class="light" id="restart">Restart game</button></div>
+ <p class="tiny">Scoring combines geographic proximity with a guess multiplier: first guess ×100%, second ×75%, third ×50%.</p>
+</section>
+<section class="teacher" id="teacher">
+ <div class="card"><div class="label">TEACHER HEADQUARTERS</div><h2 style="margin:4px 0">Build your event bank</h2><p class="muted">Add, edit, activate, and remove events. Your bank is saved in this browser. Export a backup before switching devices.</p><div class="stats"><div class="stat"><small>EVENTS IN BANK</small><strong id="bankCount">0</strong></div><div class="stat"><small>ACTIVE EVENTS</small><strong id="activeCount">0</strong></div></div></div>
+ <div class="card"><h3 id="formHeading">Create an event</h3><div class="field"><label for="q">Event question / description</label><textarea id="q" rows="3" placeholder="Describe the historical event..."></textarea></div><div class="row"><div class="field"><label for="s">Correct state</label><select id="s"></select></div><div class="field"><label for="city">City / location</label><input id="city" placeholder="e.g. Montgomery"></div></div><div class="field"><label for="date">Date / year</label><input id="date" placeholder="e.g. December 1, 1955"></div><div class="field"><label for="detail">Historical explanation</label><textarea id="detail" rows="3" placeholder="Shown after the round..."></textarea></div><div class="row"><button class="primary" id="saveEvent">Add event to bank</button><button class="light" id="cancelEdit">Clear form</button></div><p class="tiny" id="formMsg"></p></div>
+ <div class="card"><h3>Your event bank</h3><div id="bank"></div></div>
+ <div class="card"><h3>Question bank backup</h3><div class="row"><button class="light" id="export">↓ Export JSON</button><label class="light" style="text-align:center;padding:9px 13px;border-radius:8px;font-weight:700;cursor:pointer">↑ Import JSON<input id="import" type="file" accept=".json,application/json" hidden></label></div><p class="tiny" id="backupMsg"></p><button class="light" id="restore">Restore starter collection</button></div>
+ <button class="primary" id="play" style="width:100%">▶ Start student game with active events</button>
+</section>
+</div>
+<script>
+(()=> {
+const $=id=>document.getElementById(id);
+const states=[
+['WA','Washington',47.4,-120.7,0,0],['OR','Oregon',44,-120.5,1,0],['CA','California',37.2,-119.7,0,1],['NV','Nevada',39.3,-116.6,1,1],['ID','Idaho',44.2,-114.4,2,0],['MT','Montana',47,-110.6,3,0],['WY','Wyoming',43,-107.5,4,0],['UT','Utah',39.3,-111.7,2,1],['AZ','Arizona',34.2,-111.7,2,2],['CO','Colorado',39,-105.5,3,2],['NM','New Mexico',34.5,-106,3,3],['ND','North Dakota',47.5,-100.5,5,0],['SD','South Dakota',44.5,-100.2,5,1],['NE','Nebraska',41.5,-99.8,5,2],['KS','Kansas',38.5,-98,5,3],['OK','Oklahoma',35.5,-97.3,5,4],['TX','Texas',31,-99.3,5,5],['MN','Minnesota',46,-94.5,6,0],['IA','Iowa',42,-93.5,6,1],['MO','Missouri',38.5,-92.5,6,2],['AR','Arkansas',34.8,-92.3,6,3],['LA','Louisiana',31,-92.5,6,4],['WI','Wisconsin',44.5,-89.5,7,0],['IL','Illinois',40,-89,7,1],['MS','Mississippi',32.7,-89.7,7,3],['MI','Michigan',44,-85.5,8,0],['IN','Indiana',40,-86,8,1],['KY','Kentucky',37.5,-85.3,8,2],['TN','Tennessee',35.8,-86,8,3],['AL','Alabama',32.8,-86.8,8,4],['OH','Ohio',40.4,-82.8,9,1],['WV','West Virginia',38.6,-80.6,9,2],['GA','Georgia',32.7,-83.5,9,4],['FL','Florida',28,-82,10,5],['NY','New York',42.9,-75.5,10,0],['PA','Pennsylvania',41,-77.8,10,1],['VA','Virginia',37.5,-78.5,10,2],['NC','North Carolina',35.5,-79.5,10,3],['SC','South Carolina',33.8,-80.9,10,4],['ME','Maine',45.3,-69,11,0],['NH','New Hampshire',43.8,-71.5,11,1],['VT','Vermont',44,-72.7,11,2],['MA','Massachusetts',42.3,-71.8,11,3],['CT','Connecticut',41.6,-72.7,11,4],['RI','Rhode Island',41.6,-71.5,11,5],['NJ','New Jersey',40,-74.5,10,6],['DE','Delaware',39,-75.4,9,6],['MD','Maryland',39,-76.7,8,6],['AK','Alaska',64,-152,0,6],['HI','Hawaii',20.8,-157.5,2,6]];
+const starter=[
+{q:'On December 1, 1955, a woman refused to give up her seat on a segregated city bus. Her arrest helped ignite a major civil rights movement.',s:'AL',city:'Montgomery',date:'December 1, 1955',detail:'Rosa Parks was arrested in Montgomery, Alabama. The Montgomery Bus Boycott followed, lasting 381 days and helping bring Martin Luther King Jr. to national prominence.',active:true},
+{q:'In September 1957, nine Black students faced an angry mob as they attempted to integrate a previously all-white public high school.',s:'AR',city:'Little Rock',date:'September 1957',detail:'The Little Rock Nine attempted to integrate Central High School in Little Rock, Arkansas. President Eisenhower sent federal troops to enforce the court-ordered integration.',active:true},
+{q:'In May 1970, a protest against the expansion of the Vietnam War ended in a deadly confrontation between students and the National Guard.',s:'OH',city:'Kent',date:'May 4, 1970',detail:'The Kent State shootings took place at Kent State University in Ohio during protests following the announcement of the Cambodian campaign.',active:true},
+{q:'In 1954, the Supreme Court issued a landmark decision declaring racial segregation in public schools unconstitutional. The case originated in this state.',s:'KS',city:'Topeka',date:'May 17, 1954',detail:'Brown v. Board of Education grew out of a challenge to school segregation in Topeka, Kansas. The Supreme Court ruled that separate educational facilities are inherently unequal.',active:true},
+{q:'In 1963, thousands gathered in the nation’s capital for a major march demanding civil rights and economic opportunity.',s:'MD',city:'Washington, D.C. area (use Maryland as a nearby-state challenge)',date:'August 28, 1963',detail:'The March on Washington for Jobs and Freedom took place in Washington, D.C., not a state. This starter question is a geography challenge; replace it with a state-based event for strict accuracy.',active:false}
+];
+let bank;try{bank=JSON.parse(localStorage.getItem('em_canvas_preview_bank'))||starter.slice(0,4)}catch(e){bank=starter.slice(0,4)}
+let editing=-1,game=[],round=0,guesses=[],best=0,total=0,locked=false;
+const stateBy=code=>states.find(x=>x[0]===code);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dist=(a,b)=>{let r=x=>x*Math.PI/180,lat=r(b[2]-a[2]),lon=r(b[3]-a[3]),v=Math.sin(lat/2)**2+Math.cos(r(a[2]))*Math.cos(r(b[2]))*Math.sin(lon/2)**2;return 3959*2*Math.atan2(Math.sqrt(v),Math.sqrt(1-v))};
+const geo=d=>d===0?100:d<=100?90:d<=250?85:d<=500?70:d<=750?50:25;
+const heat=d=>d===0?'Bullseye!':d<=100?'Scorching hot!':d<=250?'Very warm!':d<=500?'Getting warmer!':d<=750?'A little chilly.':'Cold!';
+function persist(){try{localStorage.setItem('em_canvas_preview_bank',JSON.stringify(bank))}catch(e){$('formMsg').textContent='Browser storage unavailable. Export a backup.'}}
+function renderMap(){
+ $('map').innerHTML='';states.forEach(s=>{let b=document.createElement('button');b.className='state';b.textContent=s[0];b.title=s[1];b.style.gridColumn=s[4]+1;b.style.gridRow=s[5]+1;if(guesses.includes(s[0]))b.classList.add('guessed');if(locked&&s[0]===game[round].s)b.classList.add('correct');if(locked&&guesses.includes(s[0])&&s[0]!==game[round].s)b.classList.add('missed');b.disabled=locked||guesses.includes(s[0]);b.onclick=()=>guess(s);$('map').append(b)});
+}
+function renderGame(){
+ let e=game[round];$('round').textContent=`${round+1} / ${game.length}`;$('eventDate').textContent=e.date;$('question').textContent=e.q;$('total').textContent=`${total} / ${game.length*100}`;$('progress').style.width=(round/game.length*100)+'%';$('best').textContent=guesses.length?best+' / 100':'—';$('used').textContent=guesses.length+' / 3';$('next').disabled=!locked;$('next').textContent=round===game.length-1?'See final score →':'Next event →';$('answer').hidden=!locked;renderMap();
+}
+function finish(){locked=true;let e=game[round],s=stateBy(e.s);total+=best;$('answer').innerHTML=`<div class="label">ANSWER REVEALED</div><h3 style="margin:4px 0">📍 ${esc(e.city)}, ${esc(s[1])}</h3><b>${best} / 100 points this round</b><p>${esc(e.date)}</p><p>${esc(e.detail)}</p>`;$('prompt').textContent='Round complete. Review the answer, then continue.'}
+function guess(s){
+ if(locked||guesses.includes(s[0]))return;
+ let target=stateBy(game[round].s),d=dist(s,target),n=guesses.length+1,points=Math.round(geo(d)*[1,.75,.5][n-1]);guesses.push(s[0]);best=Math.max(best,points);
+ $('feedback').innerHTML=`<b>${s[0]===target[0]?'🎯 Exactly right!':heat(d)}</b><p>You chose <b>${esc(s[1])}</b>. ${s[0]===target[0]?'Correct state!':`Approximately ${Math.round(d)} miles from the correct state.`}</p><b>Guess ${n} score: ${points} / ${[100,75,50][n-1]} · Best round score: ${best}</b>`;
+ if(s[0]===target[0]||guesses.length===3)finish();renderGame();
+}
+function start(){let active=bank.filter(x=>x.active&&stateBy(x.s));if(!active.length){alert('Activate at least one state-based event.');return}game=active.slice().sort(()=>Math.random()-.5).slice(0,5);round=0;guesses=[];best=0;total=0;locked=false;$('teacher').classList.remove('show');$('student').style.display='block';$('teacherToggle').textContent='⚙ Teacher Mode';$('feedback').textContent='Your first guess is waiting. Choose a state!';$('prompt').textContent='Select the state where this event occurred.';$('answer').hidden=true;renderGame()}
+$('next').onclick=()=>{if(!locked)return;if(round===game.length-1){$('eventDate').textContent='FINAL RESULTS';$('question').textContent='Game complete!';$('prompt').textContent='Your final score:';$('feedback').innerHTML=`<h2>${total} / ${game.length*100}</h2>${total>=450?'Outstanding geographical instincts!':total>=350?'Strong work!':total>=250?'Good start — keep practicing!':'Ready for a rematch?'}`;$('answer').hidden=true;$('map').innerHTML='';$('next').disabled=true;$('next').textContent='Game complete';$('progress').style.width='100%';return}round++;guesses=[];best=0;locked=false;$('feedback').textContent='Your next event is waiting!';$('prompt').textContent='Select the state where the event occurred.';renderGame()};
+$('restart').onclick=()=>{if(game.length)start()};
+$('teacherToggle').onclick=()=>{let show=!$('teacher').classList.contains('show');$('teacher').classList.toggle('show',show);$('student').style.display=show?'none':'block';$('teacherToggle').textContent=show?'← Student Game':'⚙ Teacher Mode';if(show)renderBank()};
+$('s').innerHTML=states.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');
+function clearForm(){editing=-1;$('formHeading').textContent='Create an event';$('saveEvent').textContent='Add event to bank';['q','city','date','detail'].forEach(id=>$(id).value='');$('s').value='AL';$('formMsg').textContent=''}
+$('cancelEdit').onclick=clearForm;
+function renderBank(){
+ $('bankCount').textContent=bank.length;$('activeCount').textContent=bank.filter(e=>e.active).length;
+ $('bank').innerHTML=bank.length?bank.map((e,i)=>`<div class="event"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-active="${i}" ${e.active?'checked':''} style="width:18px;margin-top:3px"><span><b>${esc(e.date)} · ${esc(stateBy(e.s)?.[1]||e.s)}</b><p>${esc(e.q)}</p><span class="tiny">${esc(e.city)}</span></span></label><div class="row" style="margin:7px 0 0 26px"><button class="light" data-edit="${i}">Edit</button><button class="light" data-delete="${i}">Delete</button></div></div>`).join(''):'<p class="muted">No events yet. Add one above.</p>';
+ $('bank').querySelectorAll('[data-active]').forEach(x=>x.onchange=()=>{bank[+x.dataset.active].active=x.checked;persist();renderBank()});
+ $('bank').querySelectorAll('[data-edit]').forEach(x=>x.onclick=()=>{let i=+x.dataset.edit,e=bank[i];editing=i;$('formHeading').textContent='Edit event';$('saveEvent').textContent='Save changes';$('q').value=e.q;$('s').value=e.s;$('city').value=e.city;$('date').value=e.date;$('detail').value=e.detail});
+ $('bank').querySelectorAll('[data-delete]').forEach(x=>x.onclick=()=>{let i=+x.dataset.delete;if(confirm('Delete this event?')){bank.splice(i,1);persist();renderBank();clearForm()}});
+}
+$('saveEvent').onclick=()=>{let e={q:$('q').value.trim(),s:$('s').value,city:$('city').value.trim(),date:$('date').value.trim(),detail:$('detail').value.trim(),active:editing<0?true:bank[editing].active};if(!e.q||!e.city||!e.date||!e.detail){$('formMsg').textContent='Please complete all fields.';return}if(editing<0)bank.push(e);else bank[editing]=e;persist();clearForm();renderBank();$('formMsg').textContent='Saved!';};
+$('play').onclick=start;
+$('restore').onclick=()=>{if(confirm('Replace your current bank with the starter collection?')){bank=starter.slice(0,4).map(x=>({...x}));persist();renderBank();clearForm()}};
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(bank,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='e-to-the-m-question-bank.json';a.click();URL.revokeObjectURL(url);$('backupMsg').textContent='Exported.'};
+$('import').onchange=async ev=>{try{let a=JSON.parse(await ev.target.files[0].text());if(!Array.isArray(a)||!a.every(e=>e&&typeof e.q==='string'&&stateBy(e.s)&&typeof e.city==='string'&&typeof e.date==='string'&&typeof e.detail==='string'))throw Error();if(confirm('Replace current question bank with '+a.length+' events?')){bank=a.map(e=>({...e,active:e.active!==false}));persist();renderBank();$('backupMsg').textContent='Imported successfully.'}}catch(e){$('backupMsg').textContent='Import failed. Please use a valid exported JSON file.'}ev.target.value=''};
+renderBank();game=bank.filter(x=>x.active).slice(0,5);if(!game.length)game=starter.slice(0,4);round=0;guesses=[];best=0;total=0;locked=false;renderGame();
+})();
+</script>
+</body>
+</html>
